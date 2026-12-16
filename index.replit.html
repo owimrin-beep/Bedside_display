@@ -1,0 +1,1151 @@
+<!DOCTYPE html>  
+<html lang="en">  
+<head>  
+  <meta charset="UTF-8" />  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />  
+  <title>Owimrin Family Bedside Display</title>  
+  <style>  
+    :root {  
+      --bg-grad: radial-gradient(circle at 20% 15%, #162238 0%, #0b111d 55%, #060911 100%);  
+      --surface: rgba(18, 27, 45, 0.68);  
+      --surface-border: rgba(255, 255, 255, 0.10);  
+      --text: #f4f7fb;  
+      --muted: #9aa9c2;  
+      --accent: #60a5fa;  
+      --accent-soft: rgba(96, 165, 250, 0.16);  
+      --gold: #fbbf24;  
+      --pill-bg: rgba(96, 165, 250, 0.15);  
+      --pill-text: #bfdbfe;  
+      --clock-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);  
+      --fx-opacity: 0.75;  
+      --garland-opacity: 0;  
+      --qr-opacity: 0.85;  
+    }
+
+    /* Christmas Theme (Nov 27 - Jan 6) */  
+    body.theme-christmas {  
+      --bg-grad: radial-gradient(circle at 18% 12%, #132a20 0%, #0a1813 55%, #060d0a 100%);  
+      --surface: rgba(15, 34, 26, 0.68);  
+      --surface-border: rgba(245, 196, 81, 0.22);  
+      --accent: #f5c451;  
+      --accent-soft: rgba(245, 196, 81, 0.16);  
+      --pill-bg: rgba(185, 28, 28, 0.35);  
+      --pill-text: #fde68a;  
+      --garland-opacity: 1;  
+    }
+
+    /* Birthday Theme */  
+    body.theme-birthday {  
+      --bg-grad: radial-gradient(circle at 20% 15%, #231942 0%, #120d26 55%, #080614 100%);  
+      --surface: rgba(34, 24, 64, 0.68);  
+      --surface-border: rgba(244, 114, 182, 0.28);  
+      --accent: #f472b6;  
+      --accent-soft: rgba(244, 114, 182, 0.18);  
+      --pill-bg: rgba(244, 114, 182, 0.24);  
+      --pill-text: #fbcfe8;  
+    }
+
+    /* Night Mode (11:30 PM - 6:00 AM): warm amber/charcoal, preserves soft glow */  
+    body.night-mode {  
+      --bg-grad: radial-gradient(circle at 50% 35%, #16110c 0%, #0b0806 65%, #050403 100%);  
+      --surface: rgba(24, 18, 13, 0.72);  
+      --surface-border: rgba(217, 119, 6, 0.16);  
+      --text: #e6c89c;  
+      --muted: #8c7355;  
+      --accent: #d97706;  
+      --accent-soft: rgba(217, 119, 6, 0.12);  
+      --pill-bg: rgba(180, 83, 9, 0.18);  
+      --pill-text: #d6a86e;  
+      --fx-opacity: 0.32;  
+      --garland-opacity: 0.42;  
+      --qr-opacity: 0.42;  
+    }
+
+    * {  
+      box-sizing: border-box;  
+      margin: 0;  
+      padding: 0;  
+    }
+
+    html, body {  
+      width: 100vw;  
+      height: 100vh;  
+      overflow: hidden;  
+      background: var(--bg-grad);  
+      color: var(--text);  
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;  
+      transition: background 1.4s ease, color 1.2s ease;  
+      user-select: none;  
+    }
+
+    body.settings-open {  
+      overflow-y: auto;  
+      user-select: text;  
+    }
+
+    canvas#fx {  
+      position: fixed;  
+      inset: 0;  
+      width: 100%;  
+      height: 100%;  
+      pointer-events: none;  
+      z-index: 1;  
+      opacity: var(--fx-opacity);  
+      transition: opacity 1.2s ease;  
+    }
+
+    /* Christmas String-Light Garland */  
+    .garland {  
+      position: fixed;  
+      top: 0;  
+      left: 0;  
+      right: 0;  
+      height: 34px;  
+      z-index: 3;  
+      pointer-events: none;  
+      opacity: var(--garland-opacity);  
+      transition: opacity 1.2s ease;  
+      display: flex;  
+      justify-content: space-around;  
+      align-items: flex-start;  
+      padding: 0 24px;  
+    }
+
+    .garland::before {  
+      content: "";  
+      position: absolute;  
+      top: 4px;  
+      left: 0;  
+      right: 0;  
+      height: 2px;  
+      background: linear-gradient(90deg, transparent, rgba(34, 84, 61, 0.8), transparent);  
+    }
+
+    .bulb {  
+      width: 9px;  
+      height: 13px;  
+      border-radius: 50% 50% 45% 45%;  
+      margin-top: 5px;  
+      animation: twinkle 3.2s infinite ease-in-out;  
+    }  
+    .bulb.red   { background: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.85); }  
+    .bulb.gold  { background: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.85); animation-delay: 0.7s; }  
+    .bulb.green { background: #22c55e; box-shadow: 0 0 12px rgba(34, 197, 94, 0.85); animation-delay: 1.4s; }  
+    .bulb.warm  { background: #fde68a; box-shadow: 0 0 12px rgba(253, 230, 138, 0.85); animation-delay: 2.1s; }
+
+    @keyframes twinkle {  
+      0%, 100% { opacity: 0.45; transform: scale(0.95); }  
+      50% { opacity: 1; transform: scale(1.08); }  
+    }
+
+    /* Corner Holly Accents (Christmas only) */  
+    .holly {  
+      position: fixed;  
+      width: 76px;  
+      height: 76px;  
+      z-index: 2;  
+      pointer-events: none;  
+      opacity: calc(var(--garland-opacity) * 0.75);  
+      transition: opacity 1.2s ease;  
+    }  
+    .holly.tl { top: 10px; left: 10px; }  
+    .holly.tr { top: 10px; right: 10px; transform: scaleX(-1); }
+
+    /* Main 16:9 HUD Grid */  
+    .hud {  
+      position: relative;  
+      z-index: 4;  
+      width: 100%;  
+      height: 100%;  
+      display: grid;  
+      grid-template-rows: auto 1fr auto;  
+      padding: 28px 44px 32px;  
+      gap: 18px;  
+    }
+
+    body.settings-open .hud {  
+      display: none;  
+    }
+
+    /* Top Telemetry Bar */  
+    .top-bar {  
+      display: flex;  
+      justify-content: space-between;  
+      align-items: center;  
+      gap: 16px;  
+      padding: 12px 20px;  
+      background: var(--surface);  
+      border: 1px solid var(--surface-border);  
+      border-radius: 16px;  
+      backdrop-filter: blur(12px);  
+    }
+
+    .top-left {  
+      display: flex;  
+      align-items: center;  
+      gap: 14px;  
+    }
+
+    .greeting {  
+      font-size: clamp(16px, 1.5vw, 22px);  
+      font-weight: 600;  
+      letter-spacing: -0.2px;  
+    }
+
+    .occasion-pill {  
+      font-size: 13px;  
+      font-weight: 600;  
+      padding: 5px 12px;  
+      border-radius: 999px;  
+      background: var(--pill-bg);  
+      color: var(--pill-text);  
+      border: 1px solid var(--surface-border);  
+      white-space: nowrap;  
+    }
+
+    .telemetry-right {  
+      display: flex;  
+      align-items: center;  
+      gap: 18px;  
+      font-size: clamp(14px, 1.25vw, 18px);  
+      font-weight: 500;  
+    }
+
+    .tele-chip {  
+      display: flex;  
+      align-items: center;  
+      gap: 8px;  
+      padding: 6px 12px;  
+      border-radius: 10px;  
+      background: rgba(255, 255, 255, 0.04);  
+      border: 1px solid rgba(255, 255, 255, 0.06);  
+      white-space: nowrap;  
+    }
+
+    .tele-label {  
+      color: var(--muted);  
+      font-size: 0.85em;  
+    }
+
+    .fresh-dot {  
+      width: 7px;  
+      height: 7px;  
+      border-radius: 50%;  
+      background: #22c55e;  
+      opacity: 0.85;  
+    }  
+    .fresh-dot.peak {  
+      background: #f59e0b;  
+      animation: pulse 1.8s infinite;  
+    }  
+    @keyframes pulse {  
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }  
+      50% { opacity: 1; transform: scale(1.2); }  
+    }
+
+    /* Center Hero Stage */  
+    .center-stage {  
+      display: grid;  
+      grid-template-columns: 1.55fr 1fr;  
+      align-items: center;  
+      gap: 36px;  
+      padding: 0 12px;  
+    }
+
+    .clock-block {  
+      display: flex;  
+      flex-direction: column;  
+      align-items: flex-start;  
+      gap: 10px;  
+    }
+
+    .time-row {  
+      display: flex;  
+      align-items: baseline;  
+      gap: 14px;  
+    }
+
+    .time-main {  
+      font-size: clamp(82px, 11.5vw, 168px);  
+      font-weight: 300;  
+      line-height: 0.92;  
+      letter-spacing: -4px;  
+      text-shadow: var(--clock-shadow);  
+      font-variant-numeric: tabular-nums;  
+    }
+
+    .time-ampm {  
+      font-size: clamp(24px, 2.6vw, 40px);  
+      font-weight: 500;  
+      color: var(--accent);  
+      letter-spacing: 1px;  
+    }
+
+    .date-line {  
+      font-size: clamp(20px, 2.2vw, 32px);  
+      font-weight: 400;  
+      color: var(--muted);  
+      margin-top: 4px;  
+    }
+
+    .sun-pill {  
+      margin-top: 8px;  
+      display: inline-flex;  
+      align-items: center;  
+      gap: 8px;  
+      padding: 7px 14px;  
+      border-radius: 999px;  
+      background: var(--surface);  
+      border: 1px solid var(--surface-border);  
+      font-size: clamp(13px, 1.1vw, 16px);  
+      color: var(--text);  
+    }
+
+    /* Minimal Emerson Weather Card */  
+    .weather-card {  
+      justify-self: end;  
+      width: 100%;  
+      max-width: 380px;  
+      background: var(--surface);  
+      border: 1px solid var(--surface-border);  
+      border-radius: 22px;  
+      padding: 26px 28px;  
+      backdrop-filter: blur(14px);  
+      display: flex;  
+      flex-direction: column;  
+      gap: 14px;  
+    }
+
+    .weather-loc {  
+      font-size: 13px;  
+      text-transform: uppercase;  
+      letter-spacing: 1.5px;  
+      color: var(--accent);  
+      font-weight: 700;  
+    }
+
+    .weather-main {  
+      display: flex;  
+      align-items: center;  
+      gap: 18px;  
+    }
+
+    .weather-icon {  
+      font-size: 54px;  
+      line-height: 1;  
+    }
+
+    .weather-temp {  
+      font-size: clamp(46px, 5vw, 68px);  
+      font-weight: 300;  
+      line-height: 1;  
+      font-variant-numeric: tabular-nums;  
+    }
+
+    .weather-cond {  
+      font-size: 19px;  
+      font-weight: 500;  
+      color: var(--text);  
+    }
+
+    .weather-meta {  
+      display: flex;  
+      justify-content: space-between;  
+      font-size: 14px;  
+      color: var(--muted);  
+      padding-top: 10px;  
+      border-top: 1px solid rgba(255, 255, 255, 0.08);  
+    }
+
+    /* Bottom Row: Quote Stage + Small QR Dock */  
+    .bottom-row {  
+      display: flex;  
+      align-items: stretch;  
+      gap: 16px;  
+    }
+
+    .quote-stage {  
+      flex: 1;  
+      background: var(--surface);  
+      border: 1px solid var(--surface-border);  
+      border-radius: 18px;  
+      padding: 20px 32px;  
+      backdrop-filter: blur(12px);  
+      text-align: center;  
+      min-height: 98px;  
+      display: flex;  
+      flex-direction: column;  
+      justify-content: center;  
+      gap: 8px;  
+      transition: opacity 0.6s ease;  
+    }
+
+    .quote-stage.fading {  
+      opacity: 0;  
+    }
+
+    .quote-text {  
+      font-size: clamp(18px, 1.85vw, 26px);  
+      font-weight: 400;  
+      line-height: 1.38;  
+      letter-spacing: -0.1px;  
+    }
+
+    .quote-author {  
+      font-size: clamp(13px, 1.1vw, 16px);  
+      color: var(--accent);  
+      font-weight: 600;  
+      letter-spacing: 0.4px;  
+    }
+
+    .qr-dock {  
+      background: var(--surface);  
+      border: 1px solid var(--surface-border);  
+      border-radius: 18px;  
+      padding: 10px 12px;  
+      backdrop-filter: blur(12px);  
+      display: flex;  
+      flex-direction: column;  
+      align-items: center;  
+      justify-content: center;  
+      gap: 5px;  
+      cursor: pointer;  
+      opacity: var(--qr-opacity);  
+      transition: opacity 0.3s ease, transform 0.2s ease;  
+      min-width: 90px;  
+    }  
+    .qr-dock:hover {  
+      opacity: 1;  
+      transform: translateY(-1px);  
+    }  
+    .qr-dock.hidden {  
+      display: none;  
+    }  
+    .qr-box {  
+      background: #ffffff;  
+      padding: 4px;  
+      border-radius: 8px;  
+      display: flex;  
+      align-items: center;  
+      justify-content: center;  
+    }  
+    .qr-box img {  
+      width: 58px;  
+      height: 58px;  
+      display: block;  
+    }  
+    .qr-caption {  
+      font-size: 10px;  
+      font-weight: 600;  
+      color: var(--muted);  
+      letter-spacing: 0.3px;  
+      text-transform: uppercase;  
+      white-space: nowrap;  
+    }
+
+    /* Mobile-Friendly Settings & Quotes Database View */  
+    .settings-view {  
+      display: none;  
+      position: relative;  
+      z-index: 10;  
+      max-width: 640px;  
+      margin: 0 auto;  
+      padding: 24px 18px 48px;  
+      flex-direction: column;  
+      gap: 16px;  
+    }  
+    body.settings-open .settings-view {  
+      display: flex;  
+    }
+
+    .s-header {  
+      display: flex;  
+      justify-content: space-between;  
+      align-items: center;  
+      gap: 12px;  
+    }  
+    .s-title {  
+      font-size: 22px;  
+      font-weight: 700;  
+    }  
+    .s-card {  
+      background: var(--surface);  
+      border: 1px solid var(--surface-border);  
+      border-radius: 16px;  
+      padding: 18px;  
+      backdrop-filter: blur(12px);  
+      display: flex;  
+      flex-direction: column;  
+      gap: 12px;  
+    }  
+    .s-card h2 {  
+      font-size: 13px;  
+      text-transform: uppercase;  
+      letter-spacing: 1.2px;  
+      color: var(--accent);  
+    }  
+    .s-field {  
+      display: flex;  
+      flex-direction: column;  
+      gap: 6px;  
+    }  
+    .s-field label {  
+      font-size: 13px;  
+      color: var(--muted);  
+      font-weight: 600;  
+    }  
+    .s-field input, .s-field select {  
+      background: rgba(0, 0, 0, 0.28);  
+      border: 1px solid var(--surface-border);  
+      color: var(--text);  
+      padding: 10px 12px;  
+      border-radius: 10px;  
+      font-size: 15px;  
+      width: 100%;  
+    }  
+    .s-check {  
+      display: flex;  
+      align-items: center;  
+      gap: 10px;  
+      font-size: 14px;  
+      cursor: pointer;  
+    }  
+    .s-btn-row {  
+      display: flex;  
+      flex-wrap: wrap;  
+      gap: 10px;  
+    }  
+    .btn {  
+      display: inline-flex;  
+      align-items: center;  
+      justify-content: center;  
+      gap: 8px;  
+      padding: 10px 16px;  
+      border-radius: 10px;  
+      border: 1px solid var(--surface-border);  
+      background: var(--accent-soft);  
+      color: var(--text);  
+      font-size: 14px;  
+      font-weight: 600;  
+      text-decoration: none;  
+      cursor: pointer;  
+    }  
+    .btn.primary {  
+      background: var(--accent);  
+      color: #0b111d;  
+      border-color: transparent;  
+    }  
+    .s-status {  
+      font-size: 13px;  
+      color: #4ade80;  
+      min-height: 18px;  
+    }  
+    .s-grid {  
+      display: grid;  
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));  
+      gap: 10px;  
+    }  
+    .s-stat {  
+      background: rgba(255, 255, 255, 0.04);  
+      border: 1px solid rgba(255, 255, 255, 0.06);  
+      border-radius: 10px;  
+      padding: 10px 12px;  
+    }  
+    .s-stat-label {  
+      font-size: 11px;  
+      color: var(--muted);  
+      text-transform: uppercase;  
+    }  
+    .s-stat-val {  
+      font-size: 16px;  
+      font-weight: 600;  
+      margin-top: 2px;  
+    }  
+    .events-list {  
+      list-style: none;  
+      display: flex;  
+      flex-direction: column;  
+      gap: 8px;  
+      font-size: 14px;  
+    }  
+    .events-list li {  
+      display: flex;  
+      justify-content: space-between;  
+      padding-bottom: 6px;  
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);  
+    }
+
+    @media (max-width: 860px) {  
+      .hud { padding: 18px 20px; }  
+      .top-bar { flex-wrap: wrap; }  
+      .center-stage { grid-template-columns: 1fr; gap: 20px; }  
+      .weather-card { justify-self: start; max-width: 100%; }  
+      .bottom-row { flex-direction: column; }  
+      .qr-dock { flex-direction: row; justify-content: flex-start; }  
+    }  
+  </style>  
+</head>  
+<body>  
+  <canvas id="fx"></canvas>
+
+  <!-- Christmas String Lights -->  
+  <div class="garland" id="garland"></div>
+
+  <!-- Corner Holly Accents -->  
+  <svg class="holly tl" viewBox="0 0 80 80" fill="none">  
+    <path d="M12 18C26 12 36 22 30 34C22 30 14 28 12 18Z" fill="#166534"/>  
+    <path d="M22 8C36 6 44 18 34 28C28 22 24 16 22 8Z" fill="#15803d"/>  
+    <circle cx="24" cy="22" r="4" fill="#dc2626"/>  
+    <circle cx="31" cy="26" r="3.5" fill="#ef4444"/>  
+    <circle cx="22" cy="30" r="3.5" fill="#b91c1c"/>  
+  </svg>  
+  <svg class="holly tr" viewBox="0 0 80 80" fill="none">  
+    <path d="M12 18C26 12 36 22 30 34C22 30 14 28 12 18Z" fill="#166534"/>  
+    <path d="M22 8C36 6 44 18 34 28C28 22 24 16 22 8Z" fill="#15803d"/>  
+    <circle cx="24" cy="22" r="4" fill="#dc2626"/>  
+    <circle cx="31" cy="26" r="3.5" fill="#ef4444"/>  
+    <circle cx="22" cy="30" r="3.5" fill="#b91c1c"/>  
+  </svg>
+
+  <!-- 16:9 Bedside Display HUD -->  
+  <div class="hud">  
+    <header class="top-bar">  
+      <div class="top-left">  
+        <div class="greeting" id="greeting">Good evening, Owimrin Family</div>  
+        <div class="occasion-pill" id="occasionPill">Everyday</div>  
+      </div>  
+      <div class="telemetry-right">  
+        <div class="tele-chip" id="commuteHoboken">  
+          <span class="fresh-dot" id="commuteDot"></span>  
+          <span class="tele-label">Hoboken</span>  
+          <span id="etaHoboken">-- min</span>  
+        </div>  
+        <div class="tele-chip" id="commuteRamsey">  
+          <span class="tele-label">Ramsey</span>  
+          <span id="etaRamsey">-- min</span>  
+        </div>  
+        <div class="tele-chip">  
+          <span class="tele-label">Ramsey</span>  
+          <span id="ramseyTemp">--°F</span>  
+        </div>  
+      </div>  
+    </header>
+
+    <main class="center-stage">  
+      <section class="clock-block">  
+        <div class="time-row">  
+          <div class="time-main" id="clockMain">--:--</div>  
+          <div class="time-ampm" id="clockAmPm">--</div>  
+        </div>  
+        <div class="date-line" id="dateLine">Loading date…</div>  
+        <div class="sun-pill" id="sunPill">☀️ Sunset today · --:--</div>  
+      </section>
+
+      <aside class="weather-card">  
+        <div class="weather-loc">Emerson, NJ</div>  
+        <div class="weather-main">  
+          <div class="weather-icon" id="wIcon">⏳</div>  
+          <div>  
+            <div class="weather-temp" id="wTemp">--°</div>  
+            <div class="weather-cond" id="wCond">Loading weather…</div>  
+          </div>  
+        </div>  
+        <div class="weather-meta" id="wMeta">  
+          <span>Feels --°</span>  
+          <span>H:--° L:--°</span>  
+          <span>Wind -- mph</span>  
+        </div>  
+      </aside>  
+    </main>
+
+    <div class="bottom-row">  
+      <footer class="quote-stage" id="quoteStage">  
+        <div class="quote-text" id="quoteText">“The universe is transformation: life is opinion.”</div>  
+        <div class="quote-author" id="quoteAuthor">— Marcus Aurelius, Meditations</div>  
+      </footer>
+
+      <div class="qr-dock" id="qrDock" title="Scan or click to open Settings & Quotes" onclick="openSettingsView()">  
+        <div class="qr-box">  
+          <img id="qrImg" alt="Settings QR" />  
+        </div>  
+        <div class="qr-caption">Settings</div>  
+      </div>  
+    </div>  
+  </div>
+
+  <!-- Mobile Settings & Quotes Database View (?view=settings) -->  
+  <section class="settings-view" id="settingsView">  
+    <div class="s-header">  
+      <div class="s-title">Bedside Display Settings</div>  
+      <button class="btn" onclick="closeSettingsView()">Back to Display</button>  
+    </div>
+
+    <div class="s-card">  
+      <h2>Quotes Database</h2>  
+      <div class="s-btn-row">  
+        <a class="btn primary" id="linkQuotesSheet" href="https://docs.google.com/spreadsheets/d/15OEhOZOot5y3GW_Kk-FNSm2CN9owKb_QGHAyTC27rXQ/edit" target="_blank" rel="noopener">  
+          Open Bedside Display Sayings  
+        </a>  
+        <a class="btn" id="linkChristmasSheet" href="https://docs.google.com/spreadsheets/d/1TRHSZLY_Ge0mQlRUf2JeQ3GKnTYjXy9hKp-sHufVIqw/edit" target="_blank" rel="noopener">  
+          Open Christmas Content  
+        </a>  
+      </div>  
+      <div class="s-grid" id="quoteCountsGrid">  
+        <div class="s-stat"><div class="s-stat-label">Default Pool</div><div class="s-stat-val" id="cntDefault">--</div></div>  
+        <div class="s-stat"><div class="s-stat-label">Christmas Pool</div><div class="s-stat-val" id="cntChristmas">--</div></div>  
+        <div class="s-stat"><div class="s-stat-label">Birthday Pool</div><div class="s-stat-val" id="cntBirthday">--</div></div>  
+      </div>  
+    </div>
+
+    <div class="s-card">  
+      <h2>Display Controls</h2>  
+      <div class="s-field">  
+        <label for="inpGreeting">Greeting Name</label>  
+        <input id="inpGreeting" type="text" placeholder="Owimrin Family" />  
+      </div>  
+      <div class="s-field">  
+        <label for="selTheme">Theme</label>  
+        <select id="selTheme">  
+          <option value="auto">Auto (Birthdays → Christmas → Everyday)</option>  
+          <option value="default">Everyday</option>  
+          <option value="christmas">Christmas</option>  
+          <option value="birthday">Birthday</option>  
+        </select>  
+      </div>  
+      <div class="s-field">  
+        <label for="selNight">Night Mode (11:30 PM – 6:00 AM)</label>  
+        <select id="selNight">  
+          <option value="auto">Auto Schedule</option>  
+          <option value="on">Force On</option>  
+          <option value="off">Force Off</option>  
+        </select>  
+      </div>  
+      <div class="s-field">  
+        <label for="selRotate">Quote Rotation</label>  
+        <select id="selRotate">  
+          <option value="15">Every 15 seconds</option>  
+          <option value="25">Every 25 seconds</option>  
+          <option value="45">Every 45 seconds</option>  
+          <option value="60">Every 60 seconds</option>  
+        </select>  
+      </div>  
+      <label class="s-check">  
+        <input id="chkShowQr" type="checkbox" checked />  
+        Show corner QR code on Bedside Display  
+      </label>  
+      <div class="s-btn-row">  
+        <button class="btn primary" onclick="saveDisplaySettings()">Save Settings</button>  
+      </div>  
+      <div class="s-status" id="saveStatus"></div>  
+    </div>
+
+    <div class="s-card">  
+      <h2>Upcoming Family Birthdays</h2>  
+      <ul class="events-list" id="upcomingEventsList">  
+        <li><span>Loading calendar events…</span></li>  
+      </ul>  
+    </div>  
+  </section>
+
+  <script>  
+    const TZ = 'America/New_York';  
+    const DEFAULT_QUOTES_URL = 'https://docs.google.com/spreadsheets/d/15OEhOZOot5y3GW_Kk-FNSm2CN9owKb_QGHAyTC27rXQ/edit';  
+    const DEFAULT_XMAS_URL   = 'https://docs.google.com/spreadsheets/d/1TRHSZLY_Ge0mQlRUf2JeQ3GKnTYjXy9hKp-sHufVIqw/edit';
+
+    let appData = {  
+      execUrl: '',  
+      links: { quotesSheetUrl: DEFAULT_QUOTES_URL, christmasSheetUrl: DEFAULT_XMAS_URL },  
+      settings: { greetingName: 'Owimrin Family', themeOverride: 'auto', nightModeOverride: 'auto', quoteRotateSec: 25, showQr: true },  
+      state: { activeTheme: 'default', quoteCategory: 'default', isNightMode: false, christmasProgress: 0, todayEvents: [] },  
+      quotes: { counts: { default: 0, christmas: 0, birthday: 0 }, pools: { default: [], christmas: [], birthday: [] }, items: [] },  
+      weather: null,  
+      commute: null,  
+      FAMILY_EVENTS: []  
+    };
+
+    let quoteIndex = 0;  
+    let commuteTimer = null;  
+    let quoteTimer = null;
+
+    // Build top string-light bulbs  
+    (function initGarland() {  
+      const garland = document.getElementById('garland');  
+      const colors = ['red', 'gold', 'green', 'warm'];  
+      for (let i = 0; i < 28; i++) {  
+        const b = document.createElement('div');  
+        b.className = 'bulb ' + colors[i % colors.length];  
+        garland.appendChild(b);  
+      }  
+    })();
+
+    // Check URL for ?view=settings (Apps Script or standalone)  
+    function checkInitialView() {  
+      const params = new URLSearchParams(window.location.search);  
+      if (params.get('view') === 'settings') {  
+        openSettingsView();  
+      }  
+      // Standalone / Replit: already checked URL params above  
+    }
+
+    function openSettingsView() {  
+      document.body.classList.add('settings-open');  
+      populateSettingsForm();  
+    }
+
+    function closeSettingsView() {  
+      document.body.classList.remove('settings-open');  
+      if (appData.execUrl && window.location.search.indexOf('view=settings') !== -1) {  
+        window.history.replaceState({}, '', appData.execUrl);  
+      }  
+    }
+
+    function updateQrCode() {  
+      const base = appData.execUrl || window.location.href.split('?')[0];  
+      const target = base + '?view=settings';  
+      const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=' + encodeURIComponent(target);  
+      document.getElementById('qrImg').src = qrSrc;
+
+      const showQr = !appData.settings || appData.settings.showQr !== false;  
+      document.getElementById('qrDock').classList.toggle('hidden', !showQr);  
+    }
+
+    function populateSettingsForm() {  
+      const s = appData.settings || {};  
+      document.getElementById('inpGreeting').value = s.greetingName || 'Owimrin Family';  
+      document.getElementById('selTheme').value = s.themeOverride || 'auto';  
+      document.getElementById('selNight').value = s.nightModeOverride || 'auto';  
+      document.getElementById('selRotate').value = String(s.quoteRotateSec || 25);  
+      document.getElementById('chkShowQr').checked = s.showQr !== false;
+
+      if (appData.links) {  
+        if (appData.links.quotesSheetUrl) document.getElementById('linkQuotesSheet').href = appData.links.quotesSheetUrl;  
+        if (appData.links.christmasSheetUrl) document.getElementById('linkChristmasSheet').href = appData.links.christmasSheetUrl;  
+      }
+
+      const c = (appData.quotes && appData.quotes.counts) || {};  
+      document.getElementById('cntDefault').textContent = c.default ?? '--';  
+      document.getElementById('cntChristmas').textContent = c.christmas ?? '--';  
+      document.getElementById('cntBirthday').textContent = c.birthday ?? '--';
+
+      const list = document.getElementById('upcomingEventsList');  
+      const evs = (appData.FAMILY_EVENTS || []).slice(0, 8);  
+      if (evs.length) {  
+        list.innerHTML = evs.map(e => '<li><span>' + escapeHtml(e.title) + '</span><span style="color:var(--muted)">' + escapeHtml(e.date) + '</span></li>').join('');  
+      } else {  
+        list.innerHTML = '<li><span style="color:var(--muted)">No upcoming birthdays loaded yet.</span></li>';  
+      }  
+    }
+
+    function escapeHtml(str) {  
+      return String(str || '').replace(/[&<>"']/g, function (m) {  
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];  
+      });  
+    }
+
+    function saveDisplaySettings() {  
+      const payload = {  
+        greetingName: document.getElementById('inpGreeting').value.trim() || 'Owimrin Family',  
+        themeOverride: document.getElementById('selTheme').value,  
+        nightModeOverride: document.getElementById('selNight').value,  
+        quoteRotateSec: Number(document.getElementById('selRotate').value) || 25,  
+        showQr: document.getElementById('chkShowQr').checked  
+      };
+
+      const status = document.getElementById('saveStatus');  
+      status.textContent = 'Saving…';
+
+      // Attempt to save via POST to the Apps Script (requires a doPost handler on the script side).
+      // If the script does not yet have doPost, this will fail gracefully and save locally only.
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "saveSettings", settings: payload })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res && res.settings) appData.settings = res.settings;
+        if (res && res.state) appData.state = res.state;
+        applyTheme();
+        updateClockAndNightMode();
+        updateQrCode();
+        restartQuoteTimer();
+        status.textContent = 'Saved! Display updated.';
+        setTimeout(() => { status.textContent = ''; }, 3000);
+      })
+      .catch(err => {
+        // Fallback: apply locally so the phone preview still updates
+        appData.settings = payload;
+        updateClockAndNightMode();
+        updateQrCode();
+        restartQuoteTimer();
+        status.textContent = 'Saved locally (Apps Script save not available yet).';
+        console.warn("Settings save via POST failed:", err);
+      });  
+    }
+
+    // Clock & Night Mode (11:30 PM - 6:00 AM)  
+    function updateClockAndNightMode() {  
+      const now = new Date();  
+      const parts = new Intl.DateTimeFormat('en-US', {  
+        timeZone: TZ,  
+        hour: 'numeric',  
+        minute: '2-digit',  
+        hour12: true  
+      }).formatToParts(now);
+
+      const hourStr = parts.find(p => p.type === 'hour')?.value || '--';  
+      const minStr  = parts.find(p => p.type === 'minute')?.value || '--';  
+      const ampmStr = parts.find(p => p.type === 'dayPeriod')?.value || '';
+
+      document.getElementById('clockMain').textContent = hourStr + ':' + minStr;  
+      document.getElementById('clockAmPm').textContent = ampmStr.toUpperCase();  
+      document.getElementById('dateLine').textContent = now.toLocaleDateString('en-US', {  
+        timeZone: TZ,  
+        weekday: 'long',  
+        month: 'long',  
+        day: 'numeric'  
+      });
+
+      const nyTime = new Date(now.toLocaleString('en-US', { timeZone: TZ }));  
+      const h = nyTime.getHours();  
+      const m = nyTime.getMinutes();  
+      const mins = h * 60 + m;
+
+      let greet = 'Good evening';  
+      if (h >= 5 && h < 12) greet = 'Good morning';  
+      else if (h >= 12 && h < 17) greet = 'Good afternoon';  
+      else if (h >= 22 || h < 5) greet = 'Good night';  
+      const familyName = (appData.settings && appData.settings.greetingName) || 'Owimrin Family';  
+      document.getElementById('greeting').textContent = greet + ', ' + familyName;
+
+      const nightOverride = appData.settings && appData.settings.nightModeOverride;  
+      let isNight = (mins >= 23 * 60 + 30) || (mins < 6 * 60);  
+      if (nightOverride === 'on') isNight = true;  
+      if (nightOverride === 'off') isNight = false;  
+      document.body.classList.toggle('night-mode', isNight);
+
+      updateSunPill(now);  
+    }
+
+    function updateSunPill(now) {  
+      const em = appData.weather && appData.weather.emerson;  
+      if (!em || em.status !== 'ok' || !em.sunsetToday) return;
+
+      const sunsetMs = Date.parse(em.sunsetToday);  
+      const isAfterSunset = !isNaN(sunsetMs) && now.getTime() > sunsetMs;
+
+      if (isAfterSunset && em.sunriseTomorrow) {  
+        document.getElementById('sunPill').textContent = '🌅 Sunrise tomorrow · ' + formatShortTime(em.sunriseTomorrow);  
+      } else {  
+        document.getElementById('sunPill').textContent = '☀️ Sunset today · ' + formatShortTime(em.sunsetToday);  
+      }  
+    }
+
+    function formatShortTime(isoLocal) {  
+      const d = new Date(isoLocal);  
+      if (isNaN(d.getTime())) return '--:--';  
+      return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });  
+    }
+
+    function applyTheme() {  
+      const st = appData.state || {};  
+      const theme = st.activeTheme || 'default';
+
+      document.body.classList.remove('theme-christmas', 'theme-birthday');  
+      if (theme === 'christmas') document.body.classList.add('theme-christmas');  
+      if (theme === 'birthday') document.body.classList.add('theme-birthday');
+
+      const pill = document.getElementById('occasionPill');  
+      if (theme === 'birthday' && st.todayEvents && st.todayEvents.length) {  
+        const names = st.todayEvents.map(e => e.name).join(' & ');  
+        pill.textContent = '🎂 Happy Birthday, ' + names + '!';  
+      } else if (theme === 'christmas') {  
+        const nowNy = new Date(new Date().toLocaleString('en-US', { timeZone: TZ }));  
+        const xmas = new Date(nowNy.getFullYear(), 11, 25);  
+        const diffDays = Math.ceil((xmas - new Date(nowNy.getFullYear(), nowNy.getMonth(), nowNy.getDate())) / 86400000);  
+        if (diffDays === 0) pill.textContent = '🎄 Merry Christmas!';  
+        else if (diffDays > 0) pill.textContent = '🎄 ' + diffDays + ' Days to Christmas';  
+        else pill.textContent = '✨ Christmas Season';  
+      } else {  
+        pill.textContent = 'Everyday';  
+      }
+
+      startFx(theme);  
+    }
+
+    function renderWeather(weather) {  
+      if (!weather) return;  
+      appData.weather = weather;
+
+      const em = weather.emerson;  
+      if (em && em.status === 'ok') {  
+        document.getElementById('wIcon').textContent = em.icon || '🌡️';  
+        document.getElementById('wTemp').textContent = em.tempF + '°';  
+        document.getElementById('wCond').textContent = em.condition || '';  
+        document.getElementById('wMeta').innerHTML =  
+          '<span>Feels ' + em.feelsLikeF + '°</span>' +  
+          '<span>H:' + (em.highF ?? '--') + '° L:' + (em.lowF ?? '--') + '°</span>' +  
+          '<span>Wind ' + em.windMph + ' mph</span>';  
+      }
+
+      const ram = weather.ramsey;  
+      if (ram && ram.status === 'ok') {  
+        document.getElementById('ramseyTemp').textContent = ram.tempF + '°F';  
+      }
+
+      updateSunPill(new Date());  
+    }
+
+    function renderCommute(commute) {  
+      if (!commute || !commute.routes) return;  
+      appData.commute = commute;
+
+      const hob = commute.routes.hoboken;  
+      const ram = commute.routes.ramsey;
+
+      document.getElementById('etaHoboken').textContent =  
+        (hob && hob.status === 'ok') ? (hob.durationMinutes + ' min') : '-- min';  
+      document.getElementById('etaRamsey').textContent =  
+        (ram && ram.status === 'ok') ? (ram.durationMinutes + ' min') : '-- min';
+
+      const dot = document.getElementById('commuteDot');  
+      dot.classList.toggle('peak', Boolean(commute.isPeakRush));
+
+      const nextMs = (commute.pollIntervalSec || (commute.isPeakRush ? 90 : 600)) * 1000;  
+      if (commuteTimer) clearTimeout(commuteTimer);  
+      commuteTimer = setTimeout(pollCommute, nextMs);  
+    }
+
+    function showNextQuote() {  
+      const cat = (appData.state && appData.state.quoteCategory) || 'default';  
+      const pools = (appData.quotes && appData.quotes.pools) || {};  
+      let pool = (pools[cat] && pools[cat].length) ? pools[cat] : pools.default;  
+      if (!pool || !pool.length) pool = appData.quotes.items || [];  
+      if (!pool.length) return;
+
+      const stage = document.getElementById('quoteStage');  
+      stage.classList.add('fading');
+
+      setTimeout(() => {  
+        const q = pool[quoteIndex % pool.length];  
+        quoteIndex++;  
+        document.getElementById('quoteText').textContent = '“' + q.quote + '”';  
+        document.getElementById('quoteAuthor').textContent = '— ' + (q.author || 'Unknown');  
+        stage.classList.remove('fading');  
+      }, 450);  
+    }
+
+    function restartQuoteTimer() {  
+      if (quoteTimer) clearInterval(quoteTimer);  
+      const sec = (appData.settings && appData.settings.quoteRotateSec) || 25;  
+      quoteTimer = setInterval(showNextQuote, sec * 1000);  
+    }
+
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw165kJXs6I4cOlYiQy3qczyQRR0kDvbklqYTvbanlvSzwDP6UqxGWAynLvrsTdthFK/exec";
+
+    async function loadAllData() {
+      try {
+        const res = await fetch(SCRIPT_URL + "?api=all");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!data) return;
+        appData = data;
+        applyTheme();
+        updateClockAndNightMode();
+        updateQrCode();
+        renderWeather(data.weather);
+        renderCommute(data.commute);
+        showNextQuote();
+        restartQuoteTimer();
+        if (document.body.classList.contains('settings-open')) {
+          populateSettingsForm();
+        }
+      } catch (err) {
+        console.error("Failed to load data:", err);
+      }
+    }
+
+    async function pollCommute() {
+      try {
+        const res = await fetch(SCRIPT_URL + "?api=commute");
+        if (!res.ok) return;
+        const data = await res.json();
+        renderCommute(data);
+      } catch (e) {}
+    }
+
+    async function pollWeather() {
+      try {
+        const res = await fetch(SCRIPT_URL + "?api=weather");
+        if (!res.ok) return;
+        const data = await res.json();
+        renderWeather(data);
+      } catch (e) {}
+    }
+
+    // Ambient Canvas FX  
+    let fxAnimId = null;  
+    function startFx(theme) {  
+      if (fxAnimId) cancelAnimationFrame(fxAnimId);  
+      const canvas = document.getElementById('fx');  
+      const ctx = canvas.getContext('2d');  
+      canvas.width = window.innerWidth;  
+      canvas.height = window.innerHeight;
+
+      if (theme === 'default') {  
+        ctx.clearRect(0, 0, canvas.width, canvas.height);  
+        return;  
+      }
+
+      const progress = Math.max(0.25, (appData.state && appData.state.christmasProgress) || 0.6);  
+      const count = theme === 'christmas' ? Math.round(55 * progress) : 45;  
+      const colors = ['#f472b6', '#60a5fa', '#fbbf24', '#34d399'];
+
+      const particles = Array.from({ length: count }, (_, i) => ({  
+        x: Math.random() * canvas.width,  
+        y: Math.random() * canvas.height,  
+        r: theme === 'christmas' ? (Math.random() * 2.5 + 1) : (Math.random() * 3.5 + 2),  
+        vx: (Math.random() - 0.5) * 0.6,  
+        vy: Math.random() * 0.7 + 0.3,  
+        bokeh: theme === 'christmas' && i % 6 === 0,  
+        color: colors[i % colors.length]  
+      }));
+
+      function tick() {  
+        ctx.clearRect(0, 0, canvas.width, canvas.height);  
+        particles.forEach(p => {  
+          p.x += p.vx;  
+          p.y += p.vy;  
+          if (p.y > canvas.height + 10) { p.y = -10; p.x = Math.random() * canvas.width; }  
+          if (p.x > canvas.width + 10) p.x = -10;  
+          if (p.x < -10) p.x = canvas.width + 10;
+
+          ctx.beginPath();  
+          if (theme === 'christmas') {  
+            ctx.fillStyle = p.bokeh ? 'rgba(251, 191, 36, 0.28)' : 'rgba(255, 255, 255, 0.65)';  
+            ctx.arc(p.x, p.y, p.bokeh ? p.r * 3.2 : p.r, 0, Math.PI * 2);  
+          } else {  
+            ctx.fillStyle = p.color;  
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);  
+          }  
+          ctx.fill();  
+        });  
+        fxAnimId = requestAnimationFrame(tick);  
+      }  
+      tick();  
+    }
+
+    window.addEventListener('resize', () => startFx((appData.state && appData.state.activeTheme) || 'default'));
+
+    // Boot  
+    checkInitialView();  
+    updateClockAndNightMode();  
+    updateQrCode();  
+    setInterval(updateClockAndNightMode, 1000);  
+    restartQuoteTimer();  
+    setInterval(pollWeather, 12 * 60 * 1000);  
+    setInterval(loadAllData, 5 * 60 * 1000);  
+    loadAllData();  
+  </script>  
+</body>  
+</html>
